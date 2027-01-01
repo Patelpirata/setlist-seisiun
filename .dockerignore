@@ -1,0 +1,13 @@
+.env
+data
+.git
+test
+demo
+preview
+tools
+**/pb_data
+server/songbook
+server/songbook.exe
+.github
+*.zip
+desktop

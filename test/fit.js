@@ -1,0 +1,8 @@
+// every song at each size: pages, text size, anything cut off or out of its column
+const {chromium}=require(process.env.PW);(async()=>{const b=await chromium.launch({executablePath:process.env.CH});const U=`file://${process.env.PREVIEW}/index.html`;
+for(const [w,h] of [[1180,820],[820,1180],[390,844],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(U);await p.evaluate(async()=>{const s=await store.list('songs');await store.save('playlists',null,{name:'zz',songs:s.map(x=>x.id)})});
+const out=[];for(let i=0;i<30;i++){await p.evaluate(([i])=>{location.hash='#song-s'+i},[i]);await p.waitForTimeout(60);
+out.push(await p.evaluate(()=>{const pg=document.querySelector('.page'),el=pg.querySelector('.sheet'),P=pg.getBoundingClientRect(),gap=parseFloat(el.style.getPropertyValue('--gap')),f=()=>document.querySelector('[data-do=forward]');let n=1,bad=[];const seen=new Set();const all=[...el.querySelectorAll('.cs,h2')];
+for(;;){for(const x of all){const r=x.getBoundingClientRect();if(r.left>=P.left-1&&r.right<=P.right+1&&r.top>=P.top-2&&r.bottom<=P.bottom+2)seen.add(x)}if(f().disabled)break;f().click();if(++n>20)break}
+for(const x of all)if(!seen.has(x))bad.push(x.textContent.slice(0,20));return [document.title.slice(0,14),+el.dataset.size,+el.style.columnCount,n,bad.length?bad.slice(0,3):0]}))}
+const pages=out.map(o=>o[3]);console.log(w,h,'one screen:',pages.filter(x=>x==1).length,'most pages',Math.max(...pages),'sizes',Math.min(...out.map(o=>o[1])),Math.max(...out.map(o=>o[1])),'cut:',JSON.stringify(out.filter(o=>o[4])));if(w==1180)console.log(out.filter(o=>o[3]>1).map(o=>o.slice(0,4).join('/')).join('  '));await p.close()}await b.close()})()

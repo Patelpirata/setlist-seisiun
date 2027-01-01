@@ -1,0 +1,13 @@
+.env
+data/
+server/pb_data/
+server/songbook
+server/songbook.exe
+preview/
+/songs/
+songs.json
+!test/songs.json
+node_modules/
+desktop/dist/
+tools-ci/
+test/desktop.js

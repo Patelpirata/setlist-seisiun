@@ -1,0 +1,16 @@
+services:
+  seisiun:
+    image: setlist-seisiun:1.4    # loaded from setlist-seisiun-image.tar.gz, nothing to download or build
+    pull_policy: never
+    container_name: seisiun
+    restart: unless-stopped
+    mem_limit: 320m
+    ports:
+      - "${PORT:-8091}:8090"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}   # used once, to make the first admin login
+      GOMEMLIMIT: 200MiB
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    volumes:
+      - ./data:/data

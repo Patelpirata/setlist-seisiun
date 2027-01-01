@@ -1,0 +1,93 @@
+{
+  "name": "setlist-seisiun",
+  "productName": "Setlist Seisiún",
+  "version": "1.4.0",
+  "description": "A desktop window onto your band's Setlist Seisiún server",
+  "author": "The Setlist Seisiún authors",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.setlist-seisiun",
+    "files": [
+      "*.js",
+      "*.html",
+      "*.woff2",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../LICENSE",
+        "to": "SETLIST-SEISIUN-LICENSE.txt"
+      },
+      {
+        "from": "../server/pb_public/lib/barlow.LICENSE",
+        "to": "BARLOW-LICENSE.txt"
+      }
+    ],
+    "electronLanguages": [
+      "en",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "artifactName": "setlist-seisiun-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.music",
+      "identity": "-",
+      "extendInfo": {
+        "CFBundleDisplayName": "Setlist Seisiún",
+        "NSLocalNetworkUsageDescription": "To open the songbook on your own server.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      },
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Setlist Seisiún",
+      "uninstallDisplayName": "Setlist Seisiún"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "maintainer": "The Setlist Seisiún authors <Patelpirata@users.noreply.github.com>",
+      "synopsis": "A shared songbook for a band",
+      "desktop": {
+        "entry": {
+          "Name": "Setlist Seisiún"
+        }
+      },
+      "executableName": "setlist-seisiun",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "homepage": "https://github.com/Patelpirata/setlist-seisiun",
+  "desktopName": "setlist-seisiun.desktop"
+}
