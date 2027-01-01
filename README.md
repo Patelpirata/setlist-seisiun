@@ -2,13 +2,14 @@
 
 A shared songbook, lyrics with the chords above the words, setlists in the order you play them, and one place where everybody sees the same version. Made for iPads on music stands; it also works on phones and computers. 
 
+[Demo Site](https://elpirata.dev/setlist/demo/)
+
 | Pick a setlist | Play it |
 |---|---|
 | ![A setlist with a Start button beside the sidebar](docs/setlist.png) | ![A song on the dark playing screen, chords above the words](docs/playing.png) |
 
 It is free, open source and self-hosted: one small server, one file of data, no accounts with anybody else.
 
-[Demo Site](https://elpirata.dev/setlist/demo/)
 
 ## Features
 
