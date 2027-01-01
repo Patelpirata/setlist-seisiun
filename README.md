@@ -195,7 +195,7 @@ It is shared without songs, which is the safest way to do it. Bring your own, an
 
 ## Use of AI-Assisted Development
 
-Setlist Seisiún is developed with AI. The code, tests, pictures and documentation have been produced and iterated with AI support, under the maintainer's direction. Just like with any software - review it yourself, test it yourself, and submit any issues you find (if you want). Feel free to fork, use, and modify it how you see fit.
+Setlist Seisiún is developed with AI. Drafts of code, testing, pictures and documentation have been produced and iterated with AI support, then reviewed, tested, and adjusted by the maintainer. Just like with any software - review it yourself, test it yourself, and submit any issues you find (if you want). Feel free to fork, use, and modify it how you see fit.
 
 ## Contributing
 
