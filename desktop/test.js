@@ -1,9 +1,10 @@
 // Runs the built desktop app against a songbook server: APP=path-to-program URL=http://127.0.0.1:8090 PW=playwright node desktop/test.js
 // The server needs the login band / test-band-12, which test/run.sh makes.
 const {chromium}=require(process.env.PW||'playwright'),{spawn}=require('child_process'),http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert');
-const URL0=process.env.URL||'http://127.0.0.1:'+(process.env.PORT||8090),data=fs.mkdtempSync(path.join(os.tmpdir(),'seisiun-')),port=9300+Math.floor(Math.random()*500);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));let child;
-const start=async()=>{child=spawn(process.env.APP,[...(process.platform==='linux'?['--no-sandbox']:[]),'--remote-debugging-port='+port],{env:{...process.env,SEISIUN_DATA:data},detached:process.platform!=='win32',stdio:['ignore','ignore','pipe']});child.stderr.on('data',()=>0);for(let i=0;i<80;i++){await wait(250);try{const b=await chromium.connectOverCDP('http://127.0.0.1:'+port);const p=b.contexts()[0].pages()[0];if(p)return [b,p]}catch{}}throw Error('the app did not start')};
+const URL0=process.env.URL||'http://127.0.0.1:'+(process.env.PORT||8090),data=fs.mkdtempSync(path.join(os.tmpdir(),'seisiun-')),first=9300+Math.floor(Math.random()*500);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let child,said='',last,port=first;
+// each start has a port of its own, so that the test never talks to the app that is just closing
+const start=async()=>{port++;child=spawn(process.env.APP,[...(process.platform==='linux'?['--no-sandbox']:[]),'--remote-debugging-port='+port],{env:{...process.env,SEISIUN_DATA:data},detached:process.platform!=='win32',stdio:['ignore','ignore','pipe']});said='';child.stderr.on('data',d=>{said+=d});for(let i=0;i<80;i++){await wait(250);try{const b=await chromium.connectOverCDP('http://127.0.0.1:'+port);const p=b.contexts()[0].pages()[0];if(p){last=p;return [b,p]}}catch(e){if(i===79)console.error(e.message)}}throw Error('the app did not start')};
 const stop=async b=>{await b.close().catch(()=>0);end();await new Promise(r=>child.exitCode!==null||child.signalCode?r():child.once('exit',r));await wait(2000)};   // the AppImage's wrapper ends before the app has saved its window size
 const end=()=>process.platform==='win32'?require('child_process').execSync(`taskkill /pid ${child.pid} /T /F`):process.kill(-child.pid);
 const saved=()=>JSON.parse(fs.readFileSync(path.join(data,'settings.json')));
@@ -22,4 +23,4 @@ const pages=b.contexts()[0].pages().length;await p.evaluate(()=>{window.open('ab
 await wait(process.platform==='win32'?6000:1500);await stop(b);[b,p]=await start();await p.waitForSelector('main');assert.equal(await p.locator('#user').count(),0);await stop(b);
 // a server that is away gives a way to try again or change the address
 fs.writeFileSync(path.join(data,'settings.json'),JSON.stringify({server:'http://127.0.0.1:9'}));[b,p]=await start();await p.waitForSelector('#address');assert.equal(await p.inputValue('#address'),'http://127.0.0.1:9');assert.equal(await p.textContent('button'),'Try again');
-await p.fill('#address',URL0);await p.click('button');await p.waitForSelector('main');await stop(b);other.close();moved.close();fs.rmSync(data,{recursive:true,force:true,maxRetries:10,retryDelay:200});console.log('desktop app checks passed')})().catch(e=>{console.error(e);try{end()}catch{};process.exit(1)})
+await p.fill('#address',URL0);await p.click('button');await p.waitForSelector('main');await stop(b);other.close();moved.close();fs.rmSync(data,{recursive:true,force:true,maxRetries:10,retryDelay:200});console.log('desktop app checks passed')})().catch(async e=>{console.error(e);console.error('The app said:',said.slice(-3000),'\nIt ended with:',child?.exitCode,child?.signalCode);if(last)console.error('The page:',last.url(),await Promise.race([last.evaluate(()=>document.body.innerText),wait(3000)]).catch(x=>x.message));try{end()}catch{};process.exit(1)})

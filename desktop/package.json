@@ -1,6 +1,6 @@
 {
   "name": "setlist-seisiun",
-  "productName": "Setlist Seisiún",
+  "productName": "Setlist Seisiun",
   "version": "1.4.0",
   "description": "A desktop window onto your band's Setlist Seisiún server",
   "author": "The Setlist Seisiún authors",
@@ -33,16 +33,6 @@
         "to": "BARLOW-LICENSE.txt"
       }
     ],
-    "electronLanguages": [
-      "en",
-      "en-US"
-    ],
-    "electronFuses": {
-      "runAsNode": false,
-      "enableNodeOptionsEnvironmentVariable": false,
-      "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true
-    },
     "artifactName": "setlist-seisiun-${os}-${arch}.${ext}",
     "mac": {
       "target": [
@@ -51,13 +41,16 @@
       "category": "public.app-category.music",
       "identity": "-",
       "extendInfo": {
-        "CFBundleDisplayName": "Setlist Seisiún",
-        "NSLocalNetworkUsageDescription": "To open the songbook on your own server.",
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
-        }
+        "LSHasLocalizedDisplayName": true,
+        "NSLocalNetworkUsageDescription": "To open the songbook on your own server."
       },
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extraResources": [
+        {
+          "from": "build/mac/InfoPlist.strings",
+          "to": "en.lproj/InfoPlist.strings"
+        }
+      ]
     },
     "win": {
       "target": [

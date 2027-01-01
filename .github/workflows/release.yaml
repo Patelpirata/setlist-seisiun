@@ -77,6 +77,7 @@ jobs:
         if: matrix.arch == 'amd64'
         run: |
           cd out/setlist-seisiun
+          unset PORT      # the tests' port; here .env decides
           docker load -i setlist-seisiun-image.tar.gz
           sed "s/ADMIN_PASSWORD=''/ADMIN_PASSWORD='only-for-this-test'/" .env.example > .env
           docker compose up -d
@@ -126,6 +127,18 @@ jobs:
           cp desktop/test.js test/desktop.js
           export PREVIEW="$PWD" CH=none
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a test/run.sh desktop.js; else test/run.sh desktop.js; fi
+      - name: If a Mac app crashed, say where
+        if: failure() && runner.os == 'macOS'
+        run: |
+          sleep 10
+          python3 - <<'PY'
+          import glob, json, os
+          for f in glob.glob(os.path.expanduser('~/Library/Logs/DiagnosticReports/*.ips')):
+              head, body = open(f).read().split('\n', 1); d = json.loads(body)
+              print(f, d.get('exception'), d.get('termination'), d.get('asi'))
+              for x in d['threads'][d.get('faultingThread', 0)]['frames'][:25]:
+                  print('  ', d['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('imageOffset'))
+          PY
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.id }}", path: "desktop/dist/${{ matrix.file }}", if-no-files-found: error }
 

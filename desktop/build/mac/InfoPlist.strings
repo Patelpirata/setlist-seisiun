@@ -1,0 +1,3 @@
+/* The name the Mac shows. The app's file has a plain u, because a letter with an accent can be stored in two ways. */
+"CFBundleDisplayName" = "Setlist Seisiún";
+"CFBundleName" = "Setlist Seisiún";
