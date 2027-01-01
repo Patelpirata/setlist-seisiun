@@ -4,8 +4,8 @@
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(lib/barlow-600.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:700;font-style:italic;font-display:swap;src:url(lib/barlow-700i.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(lib/barlow-700.woff2) format("woff2")}
-:root{color-scheme:dark;--bg:#071219;--pan:#11242f;--raise:#1b3442;--line:#1d3643;--edge:#3d6275;--ink:#f3f9fc;--soft:#9db7c4;--chord:#7fd0ff;--go:#7fd0ff;--ongo:#071219;--next:#1f4a62;--onnext:#f3f9fc;--warn:#ffd27a;--bad:#ff9d92}
-:root.day{color-scheme:light;--bg:#fff;--pan:#c9e8fa;--raise:#e3f3fd;--line:#d3e6f1;--edge:#5f8aa3;--ink:#0c2536;--soft:#3d5b6b;--chord:#b3123f;--go:#0c4a78;--ongo:#fff;--next:#0c4a78;--onnext:#fff;--warn:#7a4b00;--bad:#b3261a}
+:root{color-scheme:dark;--bg:#071219;--pan:#11242f;--raise:#1b3442;--line:#1d3643;--edge:#3d6275;--ink:#f3f9fc;--soft:#9db7c4;--chord:#7fd0ff;--go:#7fd0ff;--ongo:#071219;--next:#1f4a62;--onnext:#f3f9fc;--warn:#ffd27a;--spot:#574205;--bad:#ff9d92}
+:root.day{color-scheme:light;--bg:#fff;--pan:#c9e8fa;--raise:#e3f3fd;--line:#d3e6f1;--edge:#5f8aa3;--ink:#0c2536;--soft:#3d5b6b;--chord:#b3123f;--go:#0c4a78;--ongo:#fff;--next:#0c4a78;--onnext:#fff;--warn:#7a4b00;--spot:#ffe596;--bad:#b3261a}
 *{box-sizing:border-box;min-width:0}
 select{appearance:none;-webkit-appearance:none;padding-right:40px!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%)!important;background-position:right 21px center,right 14px center!important;background-size:7px 7px!important;background-repeat:no-repeat!important}
 h2[tabindex]:focus{outline:none}
@@ -65,7 +65,7 @@ main{padding:32px clamp(20px,4vw,48px) 60px}main.flat{padding:0}
 .find{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}.find input{display:none}.find .plain{color:var(--go);padding:0 14px 0 0}.find [aria-pressed=true]{color:var(--ongo);padding:0 14px}
 .none{padding:30px 0;color:var(--soft)}
 .tick{flex:none;width:28px;height:28px;border:2px solid var(--soft);border-radius:8px;display:grid;place-items:center}
-[aria-checked=true] .tick{background:var(--go);border-color:var(--go)}[aria-checked=true] .tick::after{content:"";width:7px;height:13px;border:solid var(--ongo);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+[aria-checked=true] .tick,[aria-pressed=true] .tick{background:var(--go);border-color:var(--go)}:is([aria-checked=true],[aria-pressed=true]) .tick::after{content:"";width:7px;height:13px;border:solid var(--ongo);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .foot{position:sticky;bottom:12px;z-index:2;background:var(--pan);border-radius:16px;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:20px}.foot .gap,.bar .gap{flex:1}
 .foot button:not(.main){background:var(--bg)}
 
@@ -130,7 +130,10 @@ textarea{min-height:62vh;font:16px/1.5 Menlo,Consolas,monospace!important;resize
 .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--go)}
 details{border-bottom:1px solid var(--line)}summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;cursor:pointer;font-size:23px;list-style:none}summary b{font-weight:600}
 summary::-webkit-details-marker{display:none}.inside{padding:4px 0 26px}.doubts ul{margin:0 0 8px;padding-left:20px}.doubts p{margin:0}
-.inside .fields{margin:14px 0}.inside textarea{min-height:50vh;margin:0}
+.inside .fields{margin:14px 0}.inside textarea{min-height:50vh;margin:0;position:sticky;top:84px;align-self:start}
+.spots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;align-items:center}.spots button{min-height:44px;padding:0 14px}
+.spots button,.spot{background:var(--spot)}.spot{border-radius:5px;cursor:pointer}.spot.on{box-shadow:inset 0 0 0 2px var(--warn)}
+.which{gap:10px 24px}.which button,.which button[aria-pressed=true]{display:flex;align-items:center;gap:10px;padding:0;background:none;color:inherit}
 dialog{border:0;border-radius:18px;padding:24px;width:min(92vw,440px);background:var(--pan);color:var(--ink);max-height:88vh;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-bottom:14px;font-size:27px}
 dialog ul{margin:0;padding-left:20px}
 .choose{display:grid;gap:8px}.choose button{text-align:left;display:flex;align-items:center;gap:12px;min-height:54px}.choose b{font-weight:600}

@@ -2,6 +2,11 @@
 
 The newest version is first. Each `## ` heading is a version number, and the text under it becomes that release's notes.
 
+## Next
+
+- "Import this song" saves that song right away. "Finish import" still saves all that are left
+- The import highlights each spot to check. Tap one to select it in the text
+
 ## 1.4.1
 
 - The Docker image is on GitHub's registry, `ghcr.io/patelpirata/setlist-seisiun`, so `docker compose up -d` downloads it. One name serves Intel/AMD and ARM

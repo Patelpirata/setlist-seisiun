@@ -41,7 +41,7 @@ npm install --prefix tools-ci --no-save playwright
 (cd tools-ci && npx playwright install chromium)
 export PW="$PWD/tools-ci/node_modules/playwright"
 export CH=$(node -p "require(process.env.PW).chromium.executablePath()")
-test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui7, and fit
+test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui8, and fit
 ```
 
 `desktop/test.js` runs a built desktop app against a server.
