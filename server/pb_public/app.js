@@ -69,7 +69,7 @@ const colourPick = () => `<div class="choose three" role="group" aria-label="Col
 const pickColour = (b, d) => { setPref('colours', b.dataset.colour); d.querySelectorAll('[data-colour]').forEach(x => x.setAttribute('aria-pressed', x === b)); colours(); };
 function settings() {
   drawer(false);
-  dialog(`<h2>Settings</h2><h3>Colors</h3>${colourPick()}<h3>Library</h3><div class="choose">${store.admin ? '<button data-go="import">Import songs</button>' : ''}<button data-go="exportany">Export</button></div>${store.admin ? '<h3>Band</h3><div class="choose"><button data-go="people">People and logins</button></div>' : ''}
+  dialog(`<h2>Settings</h2><h3>Colors</h3>${colourPick()}<h3>Library</h3><div class="choose">${store.admin ? '<button data-go="import">Import songs</button>' : ''}<button data-go="exportany">Export</button></div>${store.admin ? '<h3>Band</h3><div class="choose"><button data-go="people">Users and logins</button></div>' : ''}
     ${onPad && !fromHomeScreen && !store.preview ? '<h3>Home Screen</h3><p class="hint">To open the songbook like an app, tap Safari’s Share button, then Add to Home Screen.</p>' : ''}
     ${store.preview ? '' : `<h3>Signed in as ${esc(store.session.username)}</h3><div class="choose"><button data-go="changepassword">Change password</button><button data-go="out">Sign out</button></div>`}<div class="pick"><button class="main" data-close>Done</button></div>`, (b, d) => {
     if (b.dataset.colour) pickColour(b, d); else if (b.dataset.go) { d.close(); actions[b.dataset.go](b); }
@@ -386,7 +386,7 @@ function showComments() {
 const ROLES = { viewer: 'Band member', admin: 'Admin' };
 let people = [];
 async function showPeople() {
-  document.title = 'People'; const draw = () => frame(`<div class="row"><h1>People</h1><button class="main" data-do="addperson">Add person</button></div><p class="sub">Band members can read, play, export and comment. Admins can also change songs, setlists and people.</p>
+  document.title = 'Users'; const draw = () => frame(`<div class="row"><h1>Users</h1><button class="main" data-do="addperson">Add user</button></div><p class="sub">Band members can read, play, export and comment. Admins can also change songs, setlists and people.</p>
     <ul class="set people">${[...people].sort((a, b) => a.username.localeCompare(b.username)).map(u => `<li><button data-person="${esc(u.id)}"><span class="name"><b>${esc(u.username)}</b>${u.id === store.session.id ? '<small>You</small>' : ''}</span><span class="key">${ROLES[u.role]}</span></button></li>`).join('')}</ul>`, 'people');
   draw(); try { people = await store.list('users'); if (current().view === 'people') draw(); } catch (e) { failed(e); }
 }
@@ -394,10 +394,10 @@ const madeUp = () => { const from = 'abcdefghjkmnpqrstuvwxyz23456789', n = crypt
 const whyNot = e => e.fields?.username?.code === 'validation_not_unique' ? 'Somebody already has that username.' : e.fields?.username ? 'Use only letters, digits, - and _ in the username.' : e.fields?.password ? 'Use a password of 8 to 70 characters.' : e.status === 404 ? 'That person has already been deleted, or this can’t be changed.' : e.message;
 function person(u) {
   const me = u?.id === store.session.id;
-  const d = dialog(`<form><h2>${u ? 'Edit person' : 'Add a person'}</h2><div class="stack"><label>Username, shown on their comments<input id="puser" maxlength="40" value="${esc(u?.username || '')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  const d = dialog(`<form><h2>${u ? 'Edit user' : 'Add a user'}</h2><div class="stack"><label>Username, shown on their comments<input id="puser" maxlength="40" value="${esc(u?.username || '')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
     <label>Can<select id="prole" ${me ? 'disabled' : ''}><option value="viewer">Read, play and comment (band member)</option><option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Change everything (admin)</option></select></label>
     ${me ? '<p class="hint">To change your own password, use Settings.</p>' : `<label>${u ? 'New password, if they forgot theirs' : 'First password'}<input id="ppass" maxlength="70" value="${u ? '' : madeUp()}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`}</div>
-    <div class="pick"><button class="main">${u ? 'Save' : 'Add'}</button><button type="button" data-close>Cancel</button>${u && !me ? '<button type="button" data-delete>Delete person</button>' : ''}</div></form>`, async (b, d) => {
+    <div class="pick"><button class="main">${u ? 'Save' : 'Add'}</button><button type="button" data-close>Cancel</button>${u && !me ? '<button type="button" data-delete>Delete user</button>' : ''}</div></form>`, async (b, d) => {
     if (b.dataset.delete === undefined) return;
     sure(b, 'Really delete?', async () => { b.disabled = true; try { await store.remove('users', u.id); d.close(); toast(`${u.username} was deleted`); showPeople(); } catch (e) { b.disabled = false; toast(whyNot(e), d); } });
   });

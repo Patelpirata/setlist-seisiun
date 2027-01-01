@@ -9,7 +9,7 @@ For a 64-bit Intel or AMD machine. The image is ready made: nothing is downloade
 5. Start it: `docker compose up -d`
 6. Open `http://<address of the Docker machine>:8091` and sign in.
    The username is `admin`, with the password from `.env`.
-7. Add your bandmates: the gear, then **People and logins**, then **Add person**. The app shows the address, username and password to pass on.
+7. Add your bandmates: the gear, then **Users and logins**, then **Add user**. The app shows the address, username and password to pass on.
 
 If it doesn't start, `docker logs seisiun` says why. If port 8091 is taken, change PORT in `.env`.
 
@@ -29,4 +29,4 @@ The desktop apps ask for the server's address the first time, for example `192.1
 - **Passwords:** everyone changes their own under the gear, and an admin can give anybody a new one there.
 - **If the only admin forgets their password:** `docker exec seisiun ./songbook --dir /data password admin 'a-new-password'`, with their username in place of `admin`.
 - **Upgrade:** back up, load the new image, put the new `compose.yaml` in place, then `docker compose up -d`.
-- **Upgrading from 1.2 or older:** the shared `band` login keeps working and appears under People, where you can delete it once everyone has their own. Notes on songs become comments. `BAND_PASSWORD` in `.env` is no longer used, and `ADMIN_PASSWORD` no longer changes an existing password.
+- **Upgrading from 1.2 or older:** the shared `band` login keeps working and appears under Users, where you can delete it once everyone has their own. Notes on songs become comments. `BAND_PASSWORD` in `.env` is no longer used, and `ADMIN_PASSWORD` no longer changes an existing password.
