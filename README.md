@@ -80,37 +80,37 @@ Everyone has a login of their own. An admin looks after them inside the app, und
 
 A song is Markdown. The lines between the `---` marks hold the title, artist and key, and `capo` and `tempo` if you want them. `##` starts a section, and a chord goes in square brackets just before the syllable it falls on.
 
-This is the whole of `demo/amazing-grace.md`:
+This is the whole of `demo/lantern-on-the-quay.md`:
 
 ```markdown
 ---
-title: "Amazing Grace"
-artist: "John Newton"
+title: "Lantern on the Quay"
+artist: "The Example Band"
 key: "G"
 ---
 
 ## Verse 1
-A[G]mazing grace, how [C]sweet the [G]sound
-That saved a wretch like [D]me
-I [G]once was lost, but [C]now am [G]found
-Was blind, but [D]now I [G]see
+A [G]lantern swings a[C]bove the [G]quay
+And paints the harbor [D]gold
+We [G]tuned up by the [C]kitchen [G]door
+To chase a[D]way the [G]cold
 
 ## Verse 2
-'Twas [G]grace that taught my [C]heart to [G]fear
-And grace my fears re[D]lieved
-How [G]precious did that [C]grace ap[G]pear
-The hour I [D]first be[G]lieved
+The [G]kettle sings a [C]note too [G]high
+The dog has learned to [D]hum
+So [G]pull a chair up [C]to the [G]stove
+And tell the [D]rest to [G]come
 
 ## Verse 3
-Through [G]many dangers, [C]toils and [G]snares
-I have already [D]come
-'Tis [G]grace hath brought me [C]safe thus [G]far
-And grace will [D]lead me [G]home
+When [G]all the cups are [C]on the [G]shelf
+And every string is [D]still
+The [G]lantern keeps the [C]tune a[G]lone
+And hums it [D]up the [G]hill
 ```
 
 And this is how the app shows it on the playing screen:
 
-![Amazing Grace by John Newton, key of G, on the dark playing screen: three verses with each chord above its syllable](docs/amazing-grace.png)
+![Lantern on the Quay by The Example Band, key of G, on the dark playing screen: three verses with each chord above its syllable](docs/song-format.png)
 
 ## Run it
 
@@ -129,7 +129,7 @@ Without Docker (needs Go 1.27):
     ADMIN_PASSWORD='choose-one' ./songbook setup
     ./songbook serve --http 0.0.0.0:8091
 
-It starts empty. `demo/` holds three public domain songs to try the import with.
+It starts empty. `demo/` holds three songs to try the import with. They were made up for this project.
 
 If you put it on the internet, put HTTPS in front of it.
 
@@ -198,7 +198,7 @@ Setlist Seisiún is developed with AI. Drafts of code, testing, pictures and doc
 
 Small changes that keep it simple are the most welcome. The web page has no build step and no framework. [CONTRIBUTING.md](CONTRIBUTING.md) explains the files, how to run the tests, and how releases are made.
 
-Please never add songs to an issue, a pull request or the tests, unless the words are in the public domain.
+Please never add real songs to an issue, a pull request or the tests.
 
 ## License
 

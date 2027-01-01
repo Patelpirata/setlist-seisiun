@@ -2,7 +2,7 @@
 
 Setlist Seisiún aims to be free and simple, so small changes are the most welcome. Before a large one, please open an issue to talk about it.
 
-**No songs, please.** Never add lyrics or song sheets to a pull request, an issue or the tests, unless the words are in the public domain. The song sheets in `test/` are made up from public domain words, and `demo/` holds three public domain songs.
+**No songs, please.** Never add the lyrics or song sheets of a real song to a pull request, an issue or the tests. The songs in `demo/` and `test/` were made up for this project, words and titles alike.
 
 ## Files
 

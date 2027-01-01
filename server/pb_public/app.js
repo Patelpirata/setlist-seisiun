@@ -442,7 +442,7 @@ function showEdit(s) {
     <form class="edit"><div class="fields"><label class="wide">Title<input id="title" value="${esc(s.title)}"></label><label class="wide">Artist<input id="artist" value="${esc(s.artist)}"></label>
     <label>Key<input id="key" value="${esc(s.key)}" autocapitalize="characters" maxlength="10"></label><label>Capo<input id="capo" type="number" min="0" max="12" inputmode="numeric" value="${esc(s.capo || '')}"></label>
     <label>Tempo<input id="tempo" type="number" min="0" max="400" inputmode="numeric" value="${esc(s.tempo || '')}"></label></div>
-    <p class="hint">Put a chord in square brackets just before its syllable, like [G]Amazing [C]grace. Start a section with ## Verse 1.</p>
+    <p class="hint">Put a chord in square brackets just before its syllable, like [G]Morning [C]bread. Start a section with ## Verse 1.</p>
     <div class="pair"><textarea id="body" aria-label="Lyrics and chords" spellcheck="false" autocapitalize="sentences">${esc(s.body)}</textarea><div class="sheet" id="live">${sheet(s.body)}</div></div></form>`, 'songs', 'flat');
   let t; $('.edit').oninput = e => { dirty = true; if (e.target.id === 'body') { clearTimeout(t); t = setTimeout(() => { if ($('#live')) $('#live').innerHTML = sheet($('#body').value); }, 150); } };
   $('.edit').onsubmit = e => e.preventDefault();

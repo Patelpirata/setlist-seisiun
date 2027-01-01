@@ -3,8 +3,8 @@ const {chromium}=require(process.env.PW),assert=require('assert'),fs=require('fs
 const U=`http://127.0.0.1:${process.env.PORT||8090}/`;await p.goto(U);await p.fill('#user','admin');await p.fill('#pass','test-admin-1');await p.click('button.main');await p.waitForSelector('main');await p.goto(U+'#songs');await p.waitForSelector('.songs li');
 const count=async()=>p.evaluate(async()=>(await serverStore.list('songs')).length);const n0=await count();
 await p.click('[data-do=import]');await p.click('[data-do=read]');assert.equal(await p.locator('#paste').count(),1);
-const old=require('./songs.json').find(s=>s.title==='Down by the Salley Gardens').body;
-await p.fill('#paste','# First Try - Test Band\nKey: G\n\n[Verse 1]\nG        C\nA made up line\n         D\nwith kneeling <img src=x onerror=alert(1)>\n\n# Down by the Salley Gardens\n'+old+'\n\n# My Bonnie\n[G]Different words\n\n# Odd One\nkn[G]eel [H7]down\n');
+const old=require('./songs.json').find(s=>s.title==='Down by the Spanner Drawer').body;
+await p.fill('#paste','# First Try - Test Band\nKey: G\n\n[Verse 1]\nG        C\nA made up line\n         D\nwith kneeling <img src=x onerror=alert(1)>\n\n# Down by the Spanner Drawer\n'+old+'\n\n# My Biscuit\n[G]Different words\n\n# Odd One\nkn[G]eel [H7]down\n');
 await p.reload();await p.waitForSelector('#paste');assert((await p.inputValue('#paste')).includes('First Try'));
 await p.click('[data-do=read]');await p.waitForSelector('details');assert.equal(await p.locator('details').count(),4);console.log(await p.locator('summary').allInnerTexts());
 assert.equal(await count(),n0,'nothing saved yet');assert(/\(3\)/.test(await p.textContent('[data-do=finish]')));await p.screenshot({path:'/tmp/i1.png'});
@@ -17,7 +17,7 @@ await p.reload();await p.waitForSelector('details');assert.equal(await p.locator
 let posts=0;await p.route('**/songs/records',(r)=>{if(r.request().method()==='POST'&&++posts===2)return r.abort();return r.continue()});
 await p.click('[data-do=finish]');await p.waitForTimeout(700);assert.equal(await count(),n0+1);assert.equal(await p.locator('details').count(),3);
 await p.click('[data-do=finish]');await p.waitForSelector('.songs li');assert.equal(await count(),n0+3);
-const all=await p.evaluate(()=>serverStore.list('songs'));const g=t=>all.filter(s=>s.title===t);assert.equal(g('First Try').length,1);assert.equal(g('First Try')[0].key,'G');assert.equal(g('First Try')[0].artist,'Test Band');assert(g('First Try')[0].checked);assert.equal(g('My Bonnie').length,2);assert.equal(g('Down by the Salley Gardens').length,1);assert(!g('Odd One')[0].checked);
+const all=await p.evaluate(()=>serverStore.list('songs'));const g=t=>all.filter(s=>s.title===t);assert.equal(g('First Try').length,1);assert.equal(g('First Try')[0].key,'G');assert.equal(g('First Try')[0].artist,'Test Band');assert(g('First Try')[0].checked);assert.equal(g('My Biscuit').length,2);assert.equal(g('Down by the Spanner Drawer').length,1);assert(!g('Odd One')[0].checked);
 // files, replace
 await p.click('[data-do=import]');await p.setInputFiles('#files',[{name:'my_file song.txt',mimeType:'text/plain',buffer:Buffer.from('Am\nhello there\nand more words')},{name:'Odd One.md',mimeType:'text/markdown',buffer:Buffer.from('[Am]fixed now')},{name:'x.txt',mimeType:'text/plain',buffer:Buffer.from([0,1,2,0])}]);
 await p.waitForSelector('details');assert.equal(await p.locator('details').count(),2);await p.click('[data-do=finish]');await p.waitForSelector('.songs li');
