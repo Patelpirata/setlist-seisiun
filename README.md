@@ -8,6 +8,8 @@ A shared songbook, lyrics with the chords above the words, setlists in the order
 
 It is free, open source and self-hosted: one small server, one file of data, no accounts with anybody else.
 
+[Demo Site](https://elpirata.dev/setlist/demo/)
+
 ## Features
 
 **Library**
