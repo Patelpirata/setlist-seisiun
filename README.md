@@ -1,6 +1,6 @@
 # Setlist Seisiún
 
-A shared songbook for a band. Lyrics with the chords above the words, setlists in the order you play them, and one place where everybody sees the same version. Made for iPads on music stands; it also works on phones and computers.
+A shared songbook, lyrics with the chords above the words, setlists in the order you play them, and one place where everybody sees the same version. Made for iPads on music stands; it also works on phones and computers. 
 
 | Pick a setlist | Play it |
 |---|---|
@@ -60,9 +60,9 @@ Ideas under consideration, in no promised order:
 - Transposing a song to another key
 - Everyone's screen following the leader
 
-## People and logins
+## Users and logins
 
-Everyone has a login of their own. An admin looks after them inside the app, under the gear, **People and logins**: add a person, change their username or role, give them a new password, or delete them.
+Everyone has a login of their own. An admin looks after them inside the app, under the gear, **Users and logins**: add a person, change their username or role, give them a new password, or delete them.
 
 | Role | Can |
 |---|---|
@@ -189,9 +189,9 @@ Songs live in the database on your server and never belong in this repository. M
 
 ## What it is for
 
-Setlist Seisiún began as a way for one band to get its songs out of a Word document and onto the iPads they play from. It is free and simple, and meant to stay that way. If it helps anyone, that's awesome.
+Setlist Seisiún began as a way for my band to get its songs out of Word/PDFs and onto the iPads we use when we play. It is free and simple, and meant to stay that way. If it helps anyone, that's awesome.
 
-It is shared without songs, which is the safest way to do it. Bring your own, and keep them on your own server.
+It is shared without songs, which is the safest way to do it. Bring your own and keep them on your own server.
 
 ## Use of AI-Assisted Development
 
