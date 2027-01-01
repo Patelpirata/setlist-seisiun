@@ -1,6 +1,6 @@
 # Run Setlist Seisiún at home with Docker
 
-For a 64-bit Intel or AMD machine. The image is ready made: nothing is downloaded or built. It takes about 45 MB of disk and used about 13 MB of memory in testing (it is capped at 320 MB).
+There is one package for 64-bit Intel or AMD machines (`amd64`) and one for ARM, such as a Raspberry Pi 4 or 5 with a 64-bit system (`arm64`). The image is ready made: nothing is downloaded or built. It takes about 45 MB of disk and used about 13 MB of memory in testing (it is capped at 320 MB).
 
 1. Copy this folder to the Docker machine, for example to `/opt/seisiun`, and open a terminal there.
 2. Load the image: `docker load -i setlist-seisiun-image.tar.gz`
@@ -16,11 +16,7 @@ If it doesn't start, `docker logs seisiun` says why. If port 8091 is taken, chan
 ## On each device
 
 - **iPad or iPhone:** open the address in Safari, tap Share, then **Add to Home Screen**. Open it from the new icon and sign in once. To keep the screen on while you play, set Settings, Display & Brightness, Auto-Lock to Never. To export, use Safari.
-- **Linux:** install the `.deb` with `sudo apt install ./setlist-seisiun-linux-amd64.deb`, or make the `.AppImage` executable and open it.
-- **Windows 10 or 11:** run the `.exe`. If Windows says it protected your PC, choose More info, then Run anyway.
-- **macOS 13 or newer:** unzip, and move the app to Applications. Use `arm64` for Apple silicon (M1 and later) and `x64` for Intel. The first time, macOS refuses to open it: go to System Settings, Privacy & Security, and choose Open Anyway. If it asks to find devices on your local network, allow it.
-
-The desktop apps ask for the server's address the first time, for example `192.168.1.20:8091`. To change it later, use Change Server in the menu.
+- **Android, or any computer:** open the address in a browser. In Chrome on Android, the menu has **Add to Home screen**.
 
 ## Everyday care
 
