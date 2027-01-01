@@ -2,6 +2,10 @@
 
 The newest version is first. Each `## ` heading is a version number, and the text under it becomes that release's notes.
 
+## 1.4.1
+
+- The Docker image is on GitHub's registry, `ghcr.io/patelpirata/setlist-seisiun`, so `docker compose up -d` downloads it. One name serves Intel/AMD and ARM
+
 ## 1.4.0
 
 - Add the songbook to an iPad or phone Home Screen, with its own icon and no browser bars

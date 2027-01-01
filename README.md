@@ -116,9 +116,13 @@ And this is how the app shows it on the playing screen:
 
 With Docker:
 
-    docker build -t setlist-seisiun:1.4 .
-    cp .env.example .env        # then choose the first admin's password in it
+    mkdir seisiun && cd seisiun
+    curl -fLO https://raw.githubusercontent.com/Patelpirata/setlist-seisiun/main/compose.yaml
+    curl -fL https://raw.githubusercontent.com/Patelpirata/setlist-seisiun/main/.env.example -o .env
+    # choose the first admin's password in .env, then:
     docker compose up -d
+
+That downloads the image, `ghcr.io/patelpirata/setlist-seisiun`, for Intel/AMD or ARM. To build it yourself instead, run `docker build -t ghcr.io/patelpirata/setlist-seisiun:1.4.1 .` in a copy of this repository before the last step.
 
 Then open `http://localhost:8091`. `SETUP.md` covers backups, upgrades and a forgotten admin password.
 
