@@ -37,9 +37,8 @@ It is free, open source and self-hosted: one small server, one file of data, no 
 - No scrolling: a long song turns in pages, by tap, swipe or a page-turning pedal that sends arrow or Page Up/Down keys
 - Larger or smaller text, and light or dark colors, remembered on each device
 
-**On the Home Screen and the desktop**
+**On the Home Screen**
 - Add it to an iPad or phone Home Screen and it opens like an app: its own icon, no browser bars
-- Desktop apps for macOS, Windows and Linux, which open the songbook on your own server
 
 **Import**
 - Paste text or choose text and Markdown files, one song or many at once
@@ -142,13 +141,11 @@ Everybody uses the same server, whichever way they open it. Each person signs in
 
 **Android.** In Chrome's menu, choose **Add to Home screen**. Chrome gives it a window of its own only over `https://`; over `http://` it is a shortcut to the browser.
 
-**macOS, Windows, Linux.** The desktop app in `desktop/` is a window onto your server. It asks for the server's address the first time and remembers it. It holds no songs, and contacts only your server. To build it (needs Node.js 22 or newer):
+**Computer.** Any browser will do. There is also an optional desktop app in `desktop/`, a window onto your server, which is not part of the releases. It asks for the server's address the first time and remembers it. It holds no songs, and contacts only your server. You can build it yourself on Linux, macOS or Windows (needs Node.js 22 or newer). It has been tested on Linux; the Mac version has a known problem opening:
 
     cd desktop
     npm install
     npm run dist        # for the system you are on; the result is in desktop/dist
-
-The builds are not signed by Apple or Microsoft, so those systems warn the first time. `SETUP.md` says how to open them.
 
 ## How it works
 

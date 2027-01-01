@@ -1,7 +1,7 @@
-# Builds every package, each in its own job and as its own download.
-#   A tag such as v1.4.0      runs the tests, builds everything and drafts a GitHub release with the packages in it.
+# Runs the tests and builds the Docker image, for Intel/AMD and for ARM, each packed with its settings files.
+#   A tag such as v1.4.0      also drafts a GitHub release with both packages in it.
 #   "Run workflow" by hand    does the same without the release; the packages are at the bottom of the run's page.
-# The version is in desktop/package.json and compose.yaml, and the tag has to match it.
+# The version is in compose.yaml, and the tag has to match it.
 name: Release
 
 on:
@@ -32,9 +32,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: The tag matches the version
         run: |
-          version=$(node -p "require('./desktop/package.json').version")
-          grep -q "setlist-seisiun:${version%.*} " compose.yaml || { echo "compose.yaml is not at ${version%.*}"; exit 1; }
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then echo "The tag is $GITHUB_REF_NAME, but desktop/package.json says $version"; exit 1; fi
+          version=$(grep -oE 'setlist-seisiun:[0-9.]+' compose.yaml | cut -d: -f2)
+          case "$GITHUB_REF_TYPE $GITHUB_REF_NAME" in
+            "tag v$version" | "tag v$version."*) ;;
+            tag*) echo "The tag is $GITHUB_REF_NAME, but compose.yaml says $version"; exit 1 ;;
+          esac
       - uses: actions/setup-go@v7
         with: { go-version-file: server/go.mod, cache-dependency-path: server/go.sum }
       - uses: actions/setup-node@v7
@@ -86,65 +88,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: "docker-${{ matrix.arch }}", path: "setlist-seisiun-docker-*.zip", if-no-files-found: error }
 
-  desktop:
-    name: ${{ matrix.name }}
-    needs: test
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: "Linux AppImage", id: linux-appimage, runner: ubuntu-latest, target: "--linux AppImage --x64", file: "*.AppImage" }
-          - { name: "Linux deb", id: linux-deb, runner: ubuntu-latest, target: "--linux deb --x64", file: "*.deb" }
-          - { name: "Windows", id: windows, runner: windows-latest, target: "--win nsis --x64", file: "*.exe" }
-          - { name: "macOS, Apple silicon", id: mac-arm64, runner: macos-latest, target: "--mac zip --arm64", file: "*.zip" }
-          - { name: "macOS, Intel", id: mac-x64, runner: macos-15-intel, target: "--mac zip --x64", file: "*.zip" }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
-      - uses: actions/setup-go@v7
-        with: { go-version-file: server/go.mod, cache-dependency-path: server/go.sum }
-      - name: Build the app
-        run: cd desktop && npm ci && npm run dist -- ${{ matrix.target }}
-      - name: Install the package
-        run: |
-          cd desktop/dist
-          case ${{ matrix.id }} in
-            linux-appimage) app=$PWD/$(ls *.AppImage); echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV" ;;
-            linux-deb) sudo apt-get install -y ./*.deb; app=$(command -v setlist-seisiun) ;;
-            windows) powershell -Command "Start-Process -Wait -FilePath (Get-ChildItem *.exe).FullName -ArgumentList '/S'"
-              app=$(find "$(cygpath "$LOCALAPPDATA")/Programs" -name 'Setlist*.exe' | head -1); app=$(cygpath -w "$app") ;;
-            mac-*) mkdir "$RUNNER_TEMP/app"; ditto -xk *.zip "$RUNNER_TEMP/app"; codesign --verify --deep --strict "$RUNNER_TEMP/app/"*.app
-              app=$(ls "$RUNNER_TEMP/app/"*.app/Contents/MacOS/*) ;;
-          esac
-          [ -n "$app" ]; echo "Installed: $app"; echo "APP=$app" >> "$GITHUB_ENV"
-      - name: Run it against a songbook server
-        run: |
-          (cd server && go build -o "songbook$(go env GOEXE)" .)
-          npm install --prefix tools-ci --no-save playwright
-          cp desktop/test.js test/desktop.js
-          export PREVIEW="$PWD" CH=none
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a test/run.sh desktop.js; else test/run.sh desktop.js; fi
-      - name: If a Mac app crashed, say where
-        if: failure() && runner.os == 'macOS'
-        run: |
-          sleep 10
-          python3 - <<'PY'
-          import glob, json, os
-          for f in glob.glob(os.path.expanduser('~/Library/Logs/DiagnosticReports/*.ips')):
-              head, body = open(f).read().split('\n', 1); d = json.loads(body)
-              print(f, d.get('exception'), d.get('termination'), d.get('asi'))
-              for x in d['threads'][d.get('faultingThread', 0)]['frames'][:25]:
-                  print('  ', d['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('imageOffset'))
-          PY
-      - uses: actions/upload-artifact@v7
-        with: { name: "${{ matrix.id }}", path: "desktop/dist/${{ matrix.file }}", if-no-files-found: error }
-
   release:
     name: Draft the release
-    needs: [docker, desktop]
+    needs: docker
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:

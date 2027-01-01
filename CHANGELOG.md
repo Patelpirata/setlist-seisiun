@@ -5,7 +5,8 @@ The newest version is first. Each `## ` heading is a version number, and the tex
 ## 1.4.0
 
 - Add the songbook to an iPad or phone Home Screen, with its own icon and no browser bars
-- Desktop apps for macOS, Windows and Linux, which open the songbook on your own server
+- The source of an optional desktop app, to build yourself
+- Docker images for Intel/AMD and for ARM
 
 ## 1.3.0
 
