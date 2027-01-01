@@ -21,6 +21,7 @@ It is free, open source and self-hosted: one small server, one file of data, no 
 **Songs**
 - Lyrics in Markdown with inline chords, shown above the words
 - Title, artist, key, capo and tempo
+- Your own key and capo for each song. With a capo, or a guitar tuned down, you see the shapes to play. Nobody else's screen changes
 - An editor that shows the result beside the text as you type, and warns when another device has changed the song meanwhile
 
 **Comments**
@@ -51,6 +52,7 @@ It is free, open source and self-hosted: one small server, one file of data, no 
 **Export**
 - One song, a setlist or the whole songbook
 - PDF, Word (DOCX), Markdown and a web page (HTML)
+- PDF, Word and web pages use the key and capo you chose for yourself. Markdown keeps the songs as written
 - Markdown files can be imported again. Comments stay in the songbook and are not exported
 
 ### Not built yet
@@ -59,7 +61,6 @@ Planned next:
 - Playing without a connection: a copy of the songs on each device, brought up to date when the server can be reached
 
 Ideas under consideration, in no promised order:
-- Transposing a song to another key
 - Everyone's screen following the leader
 
 ## Users and logins
@@ -180,6 +181,7 @@ Everybody uses the same server, whichever way they open it. Each person signs in
 | `app.js` | the screens, setlists, comments, people, fitting songs to the screen |
 | `store.js` | talks to the server |
 | `import.js` | reads text and files into songs |
+| `transpose.js` | shows a song in another key, or as the shapes to play with a capo |
 | `export.js` | makes the PDF, DOCX, Markdown and HTML files, on the device itself |
 | `lib/` | [markdown-it](https://github.com/markdown-it/markdown-it), our fork of [markdown-it-chords](https://github.com/dnotes/markdown-it-chords), [jsPDF](https://github.com/parallax/jsPDF) and the Barlow typeface |
 

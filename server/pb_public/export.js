@@ -2,7 +2,7 @@
 'use strict';
 (function (root) {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const facts = s => [s.artist, s.key && `Key of ${s.key}`, s.capo ? `Capo ${s.capo}` : '', s.tempo ? `${s.tempo} bpm` : ''].filter(Boolean);
+const facts = s => [s.artist, s.key && `Key of ${s.key}`, s.capo > 0 ? `Capo ${s.capo}` : s.capo ? `Tuned down a ${s.capo === -1 ? 'half' : 'whole'} step` : '', s.tempo ? `${s.tempo} bpm` : ''].filter(Boolean);
 const fileName = (name, ext) => (name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 80) || 'Songs') + '.' + ext;
 
 // Markdown -> sections of rows: {t:'line', words:[[{c,s,b,i}]], row}, {t:'mono', text}, {t:'gap'}

@@ -2,6 +2,10 @@
 
 The newest version is first. Each `## ` heading is a version number, and the text under it becomes that release's notes.
 
+## Next
+
+- Everyone can set their own key and capo for each song, from the new Key button. It is remembered on that device, and changes nothing for anybody else
+
 ## 1.4.1
 
 - The Docker image is on GitHub's registry, `ghcr.io/patelpirata/setlist-seisiun`, so `docker compose up -d` downloads it. One name serves Intel/AMD and ARM
