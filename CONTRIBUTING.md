@@ -48,7 +48,7 @@ test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui7, 
 
 ## Releases
 
-`.github/workflows/release.yaml` runs the tests, then builds the Docker image. Each package holds the image, `compose.yaml`, the example settings and `SETUP.md`:
+`.github/workflows/release.yaml` runs the tests, then builds the Docker image. For a release it puts the image on GitHub's registry as `ghcr.io/patelpirata/setlist-seisiun`, where one name serves Intel/AMD and ARM. It also makes a package for each, for a machine without internet access. Each package holds the image, `compose.yaml`, the example settings and `SETUP.md`:
 
 | For | File |
 |---|---|
@@ -57,7 +57,9 @@ test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui7, 
 
 To make a release:
 1. Set the version in `compose.yaml`, and describe it in `CHANGELOG.md`.
-2. Push a tag that matches it, such as `v1.4.0`.
-3. The workflow drafts a GitHub release with both packages. Look it over, then publish it.
+2. On GitHub, open **Releases**, then **Draft a new release**. Type a new tag that matches the version, such as `v1.4.1`, and publish. The notes can stay empty: they come from `CHANGELOG.md`.
+3. The workflow publishes the image and adds both packages to the release.
+
+If you push the tag from a terminal instead, the workflow drafts the release for you to publish.
 
 To build the packages without a release, choose **Run workflow** on the Actions page.

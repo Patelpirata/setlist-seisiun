@@ -1,7 +1,6 @@
 services:
   seisiun:
-    image: setlist-seisiun:1.4    # loaded from setlist-seisiun-image.tar.gz, nothing to download or build
-    pull_policy: never
+    image: ghcr.io/patelpirata/setlist-seisiun:1.4.1    # downloaded at the first start
     container_name: seisiun
     restart: unless-stopped
     mem_limit: 320m

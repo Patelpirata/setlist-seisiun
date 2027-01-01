@@ -8,6 +8,9 @@ COPY server/*.go ./
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags="-s -w" -o /songbook .
 
 FROM alpine:3.22
+LABEL org.opencontainers.image.source="https://github.com/Patelpirata/setlist-seisiun" \
+      org.opencontainers.image.description="A shared songbook and setlist tool for bands. It comes without songs." \
+      org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 COPY --from=build /songbook ./
 COPY server/start.sh ./
