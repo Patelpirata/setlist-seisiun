@@ -1,5 +1,5 @@
 # Runs the tests and builds the Docker image, for Intel/AMD and for ARM, each packed with its settings files.
-#   A tag such as v1.4.1      also puts the image on ghcr.io, and both packages on that tag's GitHub release.
+#   A tag such as v1.4.2      also puts the image on ghcr.io, and both packages on that tag's GitHub release.
 #                             If there is no release for the tag yet, it drafts one.
 #   "Run workflow" by hand    only tests and builds; the packages are at the bottom of the run's page.
 # The version is in compose.yaml, and the tag has to match it.

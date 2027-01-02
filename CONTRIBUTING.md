@@ -58,7 +58,7 @@ test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui8, 
 
 To make a release:
 1. Set the version in `compose.yaml`, and describe it in `CHANGELOG.md`.
-2. On GitHub, open **Releases**, then **Draft a new release**. Type a new tag that matches the version, such as `v1.4.1`, and publish. The notes can stay empty: they come from `CHANGELOG.md`.
+2. On GitHub, open **Releases**, then **Draft a new release**. Type a new tag that matches the version, such as `v1.4.2`, and publish. The notes can stay empty: they come from `CHANGELOG.md`.
 3. The workflow publishes the image and adds both packages to the release.
 
 If you push the tag from a terminal instead, the workflow drafts the release for you to publish.

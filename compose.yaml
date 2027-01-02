@@ -1,6 +1,6 @@
 services:
   seisiun:
-    image: ghcr.io/patelpirata/setlist-seisiun:1.4.1    # downloaded at the first start
+    image: ghcr.io/patelpirata/setlist-seisiun:1.4.2    # downloaded at the first start
     container_name: seisiun
     restart: unless-stopped
     mem_limit: 320m
