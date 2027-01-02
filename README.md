@@ -130,6 +130,12 @@ That downloads the image, `ghcr.io/patelpirata/setlist-seisiun`, for Intel/AMD o
 
 Then open `http://localhost:8091`. `SETUP.md` covers backups, upgrades and a forgotten admin password.
 
+**Updating:** back up your `data` folder (`SETUP.md` says how), change the version on the `image:` line in `compose.yaml` to the newest on the [releases page](https://github.com/Patelpirata/setlist-seisiun/releases), then run:
+
+    docker compose pull && docker compose up -d
+
+To skip editing the number each time, use `:latest` there instead.
+
 Without Docker (needs Go 1.27):
 
     cd server
