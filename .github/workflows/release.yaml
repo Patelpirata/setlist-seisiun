@@ -51,9 +51,10 @@ jobs:
         run: |
           node test/import.js
           node test/export.js
+          node test/transpose.js
           export CH=$(node -p "require(process.env.PW).chromium.executablePath()")
           failed=0
-          for f in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 fit; do echo "== $f"; test/run.sh $f.js || failed=1; done
+          for f in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 key fit; do echo "== $f"; test/run.sh $f.js || failed=1; done
           exit $failed
 
   docker:

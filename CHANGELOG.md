@@ -4,6 +4,7 @@ The newest version is first. Each `## ` heading is a version number, and the tex
 
 ## Next
 
+- Everyone can set their own key and capo for each song, from the new Key button. It is remembered on that device, and changes nothing for anybody else
 - "Import this song" saves that song right away. "Finish import" still saves all that are left
 - The import highlights each spot to check. Tap one to select it in the text
 

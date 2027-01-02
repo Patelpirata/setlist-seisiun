@@ -11,7 +11,8 @@ let songs = [], lists = [], comments = [], picked = null, find = '', toCheck = f
 
 function toast(text, box) { const t = $('#toast'); (box || document.body).append(t); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').toLowerCase();
-const facts = s => [s.artist, s.key && `Key of ${s.key}`, s.capo ? `Capo ${s.capo}` : '', s.tempo ? `${s.tempo} bpm` : ''].filter(Boolean).join(' · ');
+const capoText = n => n > 0 ? `Capo ${n}` : n ? `Tuned down a ${n === -1 ? 'half' : 'whole'} step` : '';
+const facts = s => [s.artist, s.key && `Key of ${s.key}`, capoText(s.capo), s.tempo ? `${s.tempo} bpm` : ''].filter(Boolean).join(' · ');
 
 // Markdown to a sheet: each heading and what follows it becomes one block that columns never split
 // Spots to check are highlighted: a mark goes into the text just inside or after the chord's bracket, and is found again on the sheet.
@@ -105,7 +106,7 @@ function showSet(p) {
   document.title = p.name; setPref('list', p.id); const all = inList(p);
   frame(`<div class="row"><div class="grow"><h1>${esc(p.name)}</h1><p class="sub">${many(all.length)}</p></div>${store.admin ? '<button data-do="arrange">Edit</button>' : ''}${all.length ? '<button data-do="exportlist">Export</button>' : ''}</div>
     ${all.length ? '<button class="main start" data-do="play">Start</button>' : ''}
-    ${all.length ? `<ol class="set">${all.map((s, i) => `<li><button data-play="${esc(s.id)}"><span class="n">${i + 1}</span><span class="name"><b>${esc(s.title)}</b>${s.artist ? `<small>${esc(s.artist)}</small>` : ''}</span><span class="key">${esc(startsOn(s))}</span></button></li>`).join('')}</ol>` : `<p class="none">This setlist is empty.${store.admin ? ' Tap “Edit” to add songs.' : ''}</p>`}`, p.id);
+    ${all.length ? `<ol class="set">${all.map((s, i) => `<li><button data-play="${esc(s.id)}"><span class="n">${i + 1}</span><span class="name"><b>${esc(s.title)}</b>${s.artist ? `<small>${esc(s.artist)}</small>` : ''}</span><span class="key">${esc(startsOn(mine(s)))}</span></button></li>`).join('')}</ol>` : `<p class="none">This setlist is empty.${store.admin ? ' Tap “Edit” to add songs.' : ''}</p>`}`, p.id);
 }
 function showList() {
   document.title = 'Songs';
@@ -257,6 +258,7 @@ const FORMATS = [['pdf', 'PDF', 'To print or send'], ['docx', 'Word (DOCX)', 'To
 const TYPES = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', md: 'text/markdown', html: 'text/html' };
 const paper = /-(US|CA|MX|PH|CL|CO|VE)$/i.test(navigator.language || '') ? 'letter' : 'a4';
 async function makeFile(ext, list, name, isList) {
+  if (ext !== 'md') list = list.map(mine); // Markdown keeps the songs as written, to import again
   if (ext === 'pdf') return SongExport.toPdf(await loadPdf(), md, list, name, isList, paper);
   if (ext === 'docx') return SongExport.toDocx(md, list, name, isList, paper);
   return ext === 'md' ? SongExport.toMd(list) : SongExport.toHtml(list, name, sheet, isList);
@@ -282,7 +284,7 @@ async function deliver(file, name) {
 function exportBox(list, name, isList) {
   if (noSaving()) return dialog(`<h2>Export from Safari</h2><p>Opened from the Home Screen, the songbook can’t save files over this connection. Open this address in Safari, sign in, and export there:</p><p class="read">${esc(location.origin)}</p><div class="pick"><button class="main" data-close>OK</button></div>`);
   loadPdf().catch(() => {});
-  dialog(`<h2>Export ${esc(name)}</h2><div class="choose">${FORMATS.map(([e, t, why]) => `<button data-ext="${e}"><span><b>${t}</b><small>${why}</small></span></button>`).join('')}</div><div class="pick"><button data-close>Cancel</button></div>`, async (b, d) => {
+  dialog(`<h2>Export ${esc(name)}</h2><div class="choose">${FORMATS.map(([e, t, why]) => `<button data-ext="${e}"><span><b>${t}</b><small>${why}</small></span></button>`).join('')}</div>${list.some(s => mine(s) !== s) ? '<p class="hint">Songs come out in the key and capo you chose. Markdown keeps them as written.</p>' : ''}<div class="pick"><button data-close>Cancel</button></div>`, async (b, d) => {
     const ext = b.dataset.ext; if (!ext) return;
     d.querySelectorAll('.choose button').forEach(x => { x.disabled = true; });
     try {
@@ -294,14 +296,44 @@ function exportBox(list, name, isList) {
   });
 }
 
+// ---- my key and capo: kept on this device for each login, and never part of the song ----
+const myKeys = () => prefs.keys?.[store.session.id] || {};
+// The song as this player sees it: as written, until they choose a key or a capo for it
+const mine = s => { const k = myKeys()[s.id]; return k && Transpose.start(s) ? Transpose.view(s, k) : s; };
+const flats = k => k.replace('b', '♭').replace('#', '♯');
+const myFacts = s => { const m = mine(s); return facts(m === s ? s : { ...m, key: flats(m.key) }) + (m.shapes && m.capo ? `, ${flats(m.shapes)} shapes` : ''); };
+function setKey(s, at, capo) {
+  const old = Transpose.start(s), all = { ...myKeys() }; at = (at + 12) % 12;
+  if (at === old.at && capo === old.capo) delete all[s.id]; else all[s.id] = { at, capo };
+  setPref('keys', { ...prefs.keys, [store.session.id]: all });
+  $('.stage .sheet').innerHTML = sheet(mine(s).body); $('.stage header p').textContent = myFacts(s); fit();
+}
+function keyBox() {
+  const s = current().song, now = () => myKeys()[s.id] || Transpose.start(s);
+  const d = dialog('<div id="keys"></div><div class="pick"><button class="main" data-close>Done</button><button data-written>As written</button></div>', (b, d) => {
+    const k = now(), v = b.dataset;
+    if (v.key) setKey(s, k.at + +v.key, k.capo); else if (v.capo) setKey(s, k.at, k.capo + +v.capo);
+    else if (v.written !== undefined) { const o = Transpose.start(s); setKey(s, o.at, o.capo); } else return;
+    draw(); ($(`[data-key="${v.key}"],[data-capo="${v.capo}"]`, d) || $('.main', d)).focus();
+  });
+  const draw = () => {
+    const k = now(), m = Transpose.view(s, k);
+    $('#keys', d).innerHTML = `<h2>Key and Capo</h2><h3>Key it sounds in</h3><div class="sizes"><button data-key="-1" aria-label="Key down a half step">−</button><output>${esc(flats(m.key))}</output><button data-key="1" aria-label="Key up a half step">+</button></div>
+      <h3>Capo or tuning</h3><div class="sizes"><button data-capo="-1" aria-label="Capo down a fret" ${k.capo <= -2 ? 'disabled' : ''}>−</button><output class="long">${capoText(k.capo).replace('Tuned down', 'Down') || 'No capo'}${k.capo ? `<small>${esc(flats(m.shapes))} shapes</small>` : ''}</output><button data-capo="1" aria-label="Capo up a fret" ${k.capo >= 11 ? 'disabled' : ''}>+</button></div>
+      <p class="hint">Only you see this, for this song, on this device.${s.key ? '' : ' The song doesn’t say its key, so it was worked out from the chords.'}</p>`;
+    $('[data-written]', d).disabled = !myKeys()[s.id];
+  };
+  draw();
+}
+
 let leaf = 0, leaves = 1;
 function showSong(s, p) {
   const all = p ? inList(p) : [], at = all.indexOf(s), prev = all[at - 1];
   document.title = s.title; leaf = 0;
   const notes = (s.notes || '').split('\n').filter(Boolean).length;
-  const html = `<article class="stage${p ? ' play' : ''}"><header>${p ? `<button class="plain" data-do="home" aria-label="Library">${HOME}</button>` : ''}<h1>${esc(s.title)}</h1><p>${esc(facts(s))}</p>${commentButton(s)}${store.admin && !s.checked ? `<button class="mark" data-do="notes">Check${notes ? ` (${notes})` : ''}</button>` : ''}<span class="at">${p ? `${at + 1} of ${all.length}` : ''}</span></header>
-    <div class="page"><div class="sheet">${sheet(s.body)}</div></div>
-    <nav class="turn"><button data-do="backward"></button>${p ? '<button data-do="tolist">Setlist</button>' : ''}<button data-do="options">Options</button><button data-do="forward"></button></nav></article>`;
+  const html = `<article class="stage${p ? ' play' : ''}"><header>${p ? `<button class="plain" data-do="home" aria-label="Library">${HOME}</button>` : ''}<h1>${esc(s.title)}</h1><p>${esc(myFacts(s))}</p>${commentButton(s)}${store.admin && !s.checked ? `<button class="mark" data-do="notes">Check${notes ? ` (${notes})` : ''}</button>` : ''}<span class="at">${p ? `${at + 1} of ${all.length}` : ''}</span></header>
+    <div class="page"><div class="sheet">${sheet(mine(s).body)}</div></div>
+    <nav class="turn"><button data-do="backward"></button>${p ? '<button data-do="tolist">Setlist</button>' : ''}${Transpose.start(s) ? '<button data-do="key">Key</button>' : ''}<button data-do="options">Options</button><button data-do="forward"></button></nav></article>`;
   if (p) app.innerHTML = html; else frame(html, 'songs', 'flat');
   colours();
   scrollTo(0, 0); fit();
@@ -459,7 +491,7 @@ function showEdit(s) {
     <form class="edit"><div class="fields"><label class="wide">Title<input id="title" value="${esc(s.title)}"></label><label class="wide">Artist<input id="artist" value="${esc(s.artist)}"></label>
     <label>Key<input id="key" value="${esc(s.key)}" autocapitalize="characters" maxlength="10"></label><label>Capo<input id="capo" type="number" min="0" max="12" inputmode="numeric" value="${esc(s.capo || '')}"></label>
     <label>Tempo<input id="tempo" type="number" min="0" max="400" inputmode="numeric" value="${esc(s.tempo || '')}"></label></div>
-    <p class="hint">Put a chord in square brackets just before its syllable, like [G]Amazing [C]grace. Start a section with ## Verse 1.</p>
+    <p class="hint">Put a chord in square brackets just before its syllable, like [G]Amazing [C]grace. Start a section with ## Verse 1.${!isNew && mine(s) !== s ? ' These are the chords as written, not in the key you chose for yourself.' : ''}</p>
     <div class="pair"><textarea id="body" aria-label="Lyrics and chords" spellcheck="false" autocapitalize="sentences">${esc(s.body)}</textarea><div class="sheet" id="live">${sheet(s.body)}</div></div></form>`, 'songs', 'flat');
   let t; $('.edit').oninput = e => { dirty = true; if (e.target.id === 'body') { clearTimeout(t); t = setTimeout(() => { if ($('#live')) $('#live').innerHTML = sheet($('#body').value); }, 150); } };
   $('.edit').onsubmit = e => e.preventDefault();
@@ -683,7 +715,7 @@ const actions = {
   back: () => go('#songs'), new: () => go('#new'), edit() { const c = current(); backTo = c.list ? location.hash : ''; go('#edit-' + c.song.id); },
   check() { toCheck = !toCheck; showList(); },
   out() { store.logout(); songs = []; lists = []; comments = []; picked = null; history.replaceState(null, '', location.pathname); shown = ''; showLogin(); },
-  options, notes: showNotes, forward: () => turn(1), backward: () => turn(-1),
+  options, key: keyBox, notes: showNotes, forward: () => turn(1), backward: () => turn(-1),
   cancel() { const c = current(); go(c.song ? after(c.song.id) : '#songs'); },
   stay: () => $('#leave').remove(),
   discard() { const to = $('#leave').to; dirty = false; go(to || '#'); },

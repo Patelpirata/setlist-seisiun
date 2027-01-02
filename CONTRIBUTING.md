@@ -36,12 +36,13 @@ The browser tests need [Node.js](https://nodejs.org) 22 or newer and Playwright.
 ```sh
 node test/import.js      # reading songs from text
 node test/export.js      # making PDF, Word and Markdown files
+node test/transpose.js   # other keys and capos
 
 npm install --prefix tools-ci --no-save playwright
 (cd tools-ci && npx playwright install chromium)
 export PW="$PWD/tools-ci/node_modules/playwright"
 export CH=$(node -p "require(process.env.PW).chromium.executablePath()")
-test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui8, and fit
+test/run.sh ui.js        # one browser test on a fresh server; also ui2 to ui8, key and fit
 ```
 
 `desktop/test.js` runs a built desktop app against a server.
