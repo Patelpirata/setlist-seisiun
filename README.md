@@ -126,7 +126,7 @@ With Docker:
     # choose the first admin's password in .env, then:
     docker compose up -d
 
-That downloads the image, `ghcr.io/patelpirata/setlist-seisiun`, for Intel/AMD or ARM. To build it yourself instead, run `docker build -t ghcr.io/patelpirata/setlist-seisiun:1.4.1 .` in a copy of this repository before the last step.
+That downloads the image, `ghcr.io/patelpirata/setlist-seisiun`, for Intel/AMD or ARM. To build it yourself instead, run `docker build -t ghcr.io/patelpirata/setlist-seisiun:1.4.2 .` in a copy of this repository before the last step.
 
 Then open `http://localhost:8091`. `SETUP.md` covers backups, upgrades and a forgotten admin password.
 
