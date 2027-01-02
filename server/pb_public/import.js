@@ -20,6 +20,7 @@ function heading(l) {
 
 // Real syllable breaks after one letter, where a chord on the second letter is probably meant
 const SPLIT = /^(away|alone|again|against|about|around|across|along|among|above|ahead|another|over|obey|even|awhile)$/i;
+const MOVED = '\u0001';     // stands before a moved chord until the song is put together
 function merge(chords, lyric, count) {
   const text = lyric, n = text.length, out = [...chords.matchAll(/\S+/g)].map(m => [m.index, m[0]]);
   const taken = new Set(out.map(o => o[0])), letter = c => /[\p{L}\p{N}]/u.test(c || '');
@@ -30,11 +31,11 @@ function merge(chords, lyric, count) {
       let k = col; while (k < n && text[k] === ' ') k++;
       if (k < n && k - col <= 2 && !taken.has(k)) { o[0] = k; taken.add(k); }
     } else if (letter(text[col]) && letter(text[col - 1]) && !/[\p{L}\p{N}'’-]/u.test(text[col - 2] || ' ') && !taken.has(col - 1)
-      && !SPLIT.test(/^[\p{L}\p{N}]+/u.exec(text.slice(col - 1))[0])) { count.moved++; o[0] = col - 1; taken.add(col - 1); }
+      && !SPLIT.test(/^[\p{L}\p{N}]+/u.exec(text.slice(col - 1))[0])) { count.moved++; o[0] = col - 1; o[2] = MOVED; taken.add(col - 1); }
   }
   let s = text;
-  for (const [col, c] of out.reverse()) {
-    const tag = isChord(bare(c)) ? `[${bare(c)}]` : FILLER.test(c) && !/\d|N/i.test(c) ? '' : `*${c}*`;
+  for (const [col, c, moved = ''] of out.reverse()) {
+    const tag = moved + (isChord(bare(c)) ? `[${bare(c)}]` : FILLER.test(c) && !/\d|N/i.test(c) ? '' : `*${c}*`);
     if (col >= s.length) s = s.padEnd(col) + tag;
     else s = s.slice(0, col) + tag + (s[col] === ' ' ? ' ' : '') + s.slice(col);
   }
@@ -96,31 +97,53 @@ function one(source, fileName) {
     const cue = /^\s*\[([^\]]+)\]\s*$/.exec(l);
     out.push(cue && !isChord(cue[1]) ? `*${cue[1]}*` : l.trim().replace(/ {2,}/g, ' '));
   }
-  s.body = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  s.moved = [];        // where the moved chords are: the line, and how far into it
+  s.body = out.join('\n').replace(/\n{3,}/g, '\n\n').trim().split('\n').map(l => {
+    const [first, ...more] = l.split(MOVED), line = first + more.join(''); let at = first.length;
+    for (const m of more) { s.moved.push({ line, at }); at += m.length; }
+    return line;
+  }).join('\n');
   if (count.moved) notes.push(`${count.moved} chord${count.moved > 1 ? 's' : ''} sat one letter into a word and ${count.moved > 1 ? 'were' : 'was'} moved to the start of that word.`);
   return { ...s, notes };
 }
 
 // Several songs in one text: each starts with "# Title" or with its own --- details ---
 function readSongs(text, fileName) {
-  const t = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b\u2060]/g, '');
+  const t = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u0001\u200b\u2060]/g, '');
   let parts = t.split(/^(?=---\n(?:(?!---\n).*\n)*?title\s*:)/m).flatMap(p => /^---\n/.test(p) ? [p] : p.split(/^(?=# +\S)/m)).filter(p => p.trim());
   if (parts.length > 1 && !/^(---\n|# )/.test(parts[0]) && !parts[0].trim().includes('\n')) parts.shift();
   return parts.map(p => one(p, parts.length > 1 ? '' : fileName)).filter(s => s.body || s.title);
 }
 
 const syllables = w => (w.toLowerCase().replace(/([^aeiouyl])e$|([aeiouy]l)e$/, '$1$2').replace(/([^td])e[sd]$/, '$1').match(/[aeiouy]+/g) || []).length || 1;
-// What deserves a second look in the text as it stands now
-function doubts(body) {
-  const notes = [], odd = new Set(); let n = 0, chords = 0;
-  const text = body.replace(/```[\s\S]*?```/g, '');
-  for (const m of text.matchAll(/\[([^\]\n]+)\]/g)) if (isChord(m[1])) chords++; else notes.push(`[${m[1]}] is not a chord the songbook knows, so it shows as plain text.`);
-  for (const m of text.matchAll(/([A-Za-z’']+)\[([^\]\n]+)\]([a-z’']+)/g)) if (isChord(m[2]) && syllables(m[1] + m[3]) === 1) { n++; odd.add(`${m[2]} in "${m[1]}${m[3]}"`); }
-  if (n) notes.push(`${n} chord${n > 1 ? 's fall' : ' falls'} in the middle of a one-syllable word: ${[...odd].join(', ')}.`);
-  if (!chords) notes.push('There are no chords.');
-  return [...new Set(notes)];
+// What deserves a second look in the text as it stands now. Each note has its text, a shorter lead for when its spots
+// are listed beside it, and the spots: where they start and end in the text, and where their chord's bracket is.
+function look({ body, notes = [], moved = [] }) {
+  const text = body.replace(/```[\s\S]*?```/g, f => f.replace(/[^\n]/g, ' ')), unknown = new Map(), inside = []; let chords = 0;
+  for (const m of text.matchAll(/\[([^\]\n]+)\]/g)) {
+    if (isChord(m[1])) { chords++; continue; }
+    if (!unknown.has(m[0])) unknown.set(m[0], []);
+    unknown.get(m[0]).push({ at: m.index, end: m.index + m[0].length, bracket: m.index, chord: false, name: m[0] });
+  }
+  for (const m of text.matchAll(/([A-Za-z’']+)\[([^\]\n]+)\]([a-z’']+)/g)) if (isChord(m[2]) && syllables(m[1] + m[3]) === 1)
+    inside.push({ at: m.index, end: m.index + m[0].length, bracket: m.index + m[1].length, chord: true, name: `${m[2]} in "${m[1]}${m[3]}"` });
+  // A line that was changed since has been looked at, so its moved chords are no longer pointed out
+  const shifted = []; let start = 0;
+  if (moved.length) for (const l of body.split('\n')) {
+    for (const at of new Set(moved.filter(m => m.line === l).map(m => m.at))) {
+      const m = /^\[([^\]]+)\]([^\s[]*)/.exec(l.slice(at));
+      if (m) shifted.push({ at: start + at, end: start + at + m[0].length, bracket: start + at, chord: true, name: `${m[1]} at "${m[2].replace(/[^\p{L}\p{N}]+$/u, '')}"` });
+    }
+    start += l.length + 1;
+  }
+  const n = inside.length, lead = `${n} chord${n > 1 ? 's fall' : ' falls'} in the middle of a one-syllable word`;
+  return [...notes.map(t => ({ text: t, lead: t, spots: / sat one letter into a word /.test(t) ? shifted : [] })),
+    ...[...unknown].map(([c, spots]) => { const t = `${c} is not a chord the songbook knows, so it shows as plain text.`; return { text: t, lead: t, spots }; }),
+    ...(n ? [{ text: `${lead}: ${[...new Set(inside.map(s => s.name))].join(', ')}.`, lead: lead + '.', spots: inside }] : []),
+    ...(chords ? [] : [{ text: 'There are no chords.', lead: 'There are no chords.', spots: [] }])];
 }
+const doubts = body => look({ body }).map(n => n.text);
 const same = t => (t || '').normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
-const api = { readSongs, doubts, sameTitle: (a, b) => !!same(a) && same(a) === same(b) };
+const api = { readSongs, look, doubts, sameTitle: (a, b) => !!same(a) && same(a) === same(b) };
 if (typeof module !== 'undefined') module.exports = api; else root.SongImport = api;
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -17,3 +17,9 @@ a.equal(I.readSongs('T\n\nAm\ngo a-way far\n     Am\nand away')[0].body,'[Am]go 
 a(I.doubts('[H7]x').join().includes('[H7]'));a(I.doubts('kn[G]eel').join().includes('kneel'));a(I.doubts('plain').join().includes('no chords'));a.equal(I.doubts('[G]hi').length,0);
 a(I.sameTitle("Finnegan’s Wake","finnegans wake"));a(!I.sameTitle('',''));a.equal(I.readSongs('  \n').length,0);
 console.log('import checks passed');
+// 4. the spots to check are where the notes say they are
+{const body='```\nkn[G]eel\n```\nkn[G]eel and [H7]down\nha[D]ve',at=(b,n)=>I.look(b).flatMap(x=>x.spots).filter(x=>!n||x.name===n).map(x=>b.body.slice(x.at,x.end));
+a.deepEqual(at({body}),['[H7]','kn[G]eel','ha[D]ve']);a.deepEqual(I.look({body}).map(n=>n.text),I.doubts(body));
+const [m]=I.readSongs('# T\n G      C\nI walk and hear\n\n G\nmy my');a.equal(m.body,'I [G]walk [C]and hear\n\n[G]my my');a.deepEqual(at(m),['[C]and','[G]my']);
+m.body=m.body.replace('hear','see');a.deepEqual(at(m),['[G]my'])}
+console.log('spot checks passed');
