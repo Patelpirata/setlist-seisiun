@@ -47,7 +47,7 @@ It is free, open source and self-hosted: one small server, one file of data, no 
 **Import**
 - Paste text or choose text and Markdown files, one song or many at once
 - Reads chords on the line above the words, inline chords, tablature and section names
-- A checking step first: every song is shown with anything doubtful pointed out, and nothing is saved until you finish
+- A checking step first: every song is shown with anything doubtful highlighted in the words. Import songs one by one or all at once
 
 **Export**
 - One song, a setlist or the whole songbook

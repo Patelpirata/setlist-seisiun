@@ -15,9 +15,13 @@ const capoText = n => n > 0 ? `Capo ${n}` : n ? `Tuned down a ${n === -1 ? 'half
 const facts = s => [s.artist, s.key && `Key of ${s.key}`, capoText(s.capo), s.tempo ? `${s.tempo} bpm` : ''].filter(Boolean).join(' · ');
 
 // Markdown to a sheet: each heading and what follows it becomes one block that columns never split
-function sheet(body) {
-  const box = document.createElement('div');
-  box.innerHTML = md.render(body || '');
+// Spots to check are highlighted: a mark goes into the text just inside or after the chord's bracket, and is found again on the sheet.
+const SPOT = '\ue000';
+function sheet(body, spots = []) {
+  const box = document.createElement('div'); let text = body || '';
+  for (const s of [...spots].reverse()) { const i = s.chord ? text.indexOf(']', s.bracket) + 1 : s.bracket + 1; text = text.slice(0, i) + SPOT + text.slice(i); }
+  box.innerHTML = md.render(text);
+  if (spots.length) highlight(box, spots);
   const out = document.createElement('div'); let sec = null;
   for (const el of [...box.children]) {
     if (!sec || el.tagName === 'H2') { sec = document.createElement('section'); out.append(sec); if (/chorus|refrain/i.test(el.tagName === 'H2' ? el.textContent : '')) sec.className = 'chorus'; }
@@ -27,6 +31,19 @@ function sheet(body) {
   return out.innerHTML;
 }
 
+function highlight(box, spots) {
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), found = []; let n = 0;
+  while (walk.nextNode()) if (walk.currentNode.data.includes(SPOT)) found.push(walk.currentNode);
+  for (let t of found) for (let i; (i = t.data.indexOf(SPOT)) >= 0;) {
+    const s = spots[n++]; t.deleteData(i, 1);
+    let el = t.parentElement.closest('.cw');
+    if (!el) { // plain text: only the bracket itself
+      const from = Math.max(0, t.data.lastIndexOf('[', i)), to = t.data.indexOf(']', i), word = t.splitText(from), rest = word.splitText(to < 0 ? word.length : to + 1 - from);
+      el = document.createElement('span'); word.replaceWith(el); el.append(word); t = rest;
+    }
+    el.classList.add('spot'); if (s && !el.dataset.at) el.dataset.at = s.at;
+  }
+}
 
 function showLogin(message = '') {
   setTimeout(colours);
@@ -481,7 +498,7 @@ function showEdit(s) {
   scrollTo(0, 0);
 }
 
-// ---- import: read, check, then save. Nothing reaches the songbook before "Finish import" ----
+// ---- import: read, check, then save: one song with "Import this song", or all that are left with "Finish import" ----
 let batch = [], pasted = '';
 try { const b = JSON.parse(localStorage.getItem('songbook-import')); if (b) { batch = b.batch; pasted = b.pasted; } } catch {}
 const keepBatch = () => { try { batch.length || pasted ? localStorage.setItem('songbook-import', JSON.stringify({ batch, pasted })) : localStorage.removeItem('songbook-import'); } catch {} };
@@ -495,11 +512,11 @@ function addToBatch(list) {
   }
   keepBatch();
 }
-const doubtsOf = b => [...b.notes, ...SongImport.doubts(b.body)];
+const spotsOf = b => SongImport.look(b).flatMap(n => n.spots).sort((x, y) => x.at - y.at);
 function showImport() {
   document.title = 'Import songs';
   frame(`<nav class="bar"><button data-do="back">Songs</button><span class="gap"></span>${batch.length ? '<button data-do="dropall">Start over</button><button class="main" data-do="finish"></button>' : ''}</nav>
-    <article class="song import"><header><h1>${batch.length ? 'Check the songs' : 'Import songs'}</h1><p>${batch.length ? 'Open each song to check it. Nothing is saved until you finish.' : 'Paste songs or choose files. You check them before anything is saved.'}</p></header>
+    <article class="song import"><header><h1>${batch.length ? 'Check the songs' : 'Import songs'}</h1><p>${batch.length ? 'Open a song to check it, then import it. Or import all of them at once with Finish import.' : 'Paste songs or choose files. You check them before anything is saved.'}</p></header>
     ${batch.length ? '<div id="batch"></div>' : `<label>Paste one or more songs<textarea id="paste" spellcheck="false" autocapitalize="off" placeholder="# Song title&#10;&#10;G            C&#10;Words with the chords above them">${esc(pasted)}</textarea></label>
     <p class="hint">Chords can sit on the line above the words, or inline like [G]this. For several songs at once, put # and a space before each title.</p>
     <div class="pick"><button class="main" data-do="read">Check these songs</button><label class="file"><input type="file" id="files" multiple accept=".txt,.md,.markdown,text/plain,text/markdown">Choose text or Markdown files</label></div>`}</article>`, 'songs', 'flat');
@@ -520,24 +537,28 @@ function showImport() {
   scrollTo(0, 0);
 }
 function status(b) {
-  const n = doubtsOf(b).length;
+  const n = SongImport.look(b).reduce((sum, x) => sum + (x.spots.length || 1), 0);
   return b.skip ? 'Skipped' : !b.title.trim() ? 'Needs a title' : twin(b) ? 'Already in songbook' : twinInBatch(b) ? 'Listed twice' : n ? `${n} to check` : 'Looks good';
 }
 const item = b => `<details data-id="${b.id}"${b.open ? ' open' : ''}><summary><b>${esc(b.title || 'Untitled song')}</b><span class="${status(b) === 'Looks good' ? 'key' : 'tag'}">${status(b)}</span></summary><div class="inside">${b.open ? inside(b) : ''}</div></details>`;
 function inside(b) {
   const f = (k, name, extra = '') => `<label${extra.includes('wide') ? ' class="wide"' : ''}>${name}<input id="${k}-${b.id}" data-k="${k}" value="${esc(b[k] || '')}" ${extra.replace('wide', '')}></label>`;
   return `<div class="doubts">${doubtBox(b)}</div><div class="fields">${f('title', 'Title', 'wide')}${f('artist', 'Artist', 'wide')}${f('key', 'Key', 'maxlength="10"')}${f('capo', 'Capo', 'type="number" min="0" max="12"')}${f('tempo', 'Tempo', 'type="number" min="0" max="400"')}</div>
-    <div class="pair"><textarea id="body-${b.id}" data-k="body" aria-label="Lyrics and chords" spellcheck="false">${esc(b.body)}</textarea><div class="sheet">${sheet(b.body)}</div></div>`;
+    <div class="pair"><textarea id="body-${b.id}" data-k="body" aria-label="Lyrics and chords" spellcheck="false">${esc(b.body)}</textarea><div class="sheet">${sheet(b.body, spotsOf(b))}</div></div>`;
 }
 function doubtBox(b) {
-  const n = doubtsOf(b), old = twin(b), pick = (v, t) => `<button data-as="${v}" aria-pressed="${v === (b.skip ? 'skip' : b.as)}">${t}</button>`;
-  return `${n.length ? `<ul>${n.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${old ? `<p>${old.body.trim() === b.body.trim() ? 'The same words and chords are already in the songbook.' : 'A song with this title is already in the songbook, with different words or chords.'}</p>` : twinInBatch(b) ? '<p>Another song in this import has the same title.</p>' : ''}
-    <div class="pick">${old ? pick('replace', 'Replace the old one') + pick('new', 'Keep both') : pick('new', 'Import this song')}${pick('skip', 'Skip')}</div>`;
+  const n = SongImport.look(b), old = twin(b), pick = (v, t) => `<button data-as="${v}" aria-pressed="${v === (b.skip ? 'skip' : b.as)}">${t}</button>`;
+  const spots = l => l.length ? `<div class="spots">${l.slice(0, 12).map(s => `<button data-at="${s.at}">${esc(s.name)}</button>`).join('')}${l.length > 12 ? `<span>and ${l.length - 12} more, highlighted below</span>` : ''}</div>` : '';
+  return `${n.length ? `<ul>${n.map(x => `<li>${esc(x.lead)}${spots(x.spots)}</li>`).join('')}</ul>` : ''}${old ? `<p>${old.body.trim() === b.body.trim() ? 'The same words and chords are already in the songbook.' : 'A song with this title is already in the songbook, with different words or chords.'}</p>` : twinInBatch(b) ? '<p>Another song in this import has the same title.</p>' : ''}
+    ${old ? `<div class="pick which">${pick('replace', '<i class="tick"></i>Replace the old one')}${pick('new', '<i class="tick"></i>Keep both')}</div>` : ''}
+    <div class="pick"><button class="main" data-do="importone">Import this song</button>${pick('skip', 'Skip')}</div>`;
 }
 function batchCount() { const b = $('[data-do=finish]'), n = batch.filter(x => !x.skip).length; if (b) { b.textContent = n ? `Finish import (${n})` : 'Finish without importing'; } }
 function refresh(b, box) {
   const tag = $('summary span', box); tag.textContent = status(b); tag.className = status(b) === 'Looks good' ? 'key' : 'tag';
-  $('summary b', box).textContent = b.title || 'Untitled song'; if ($('.doubts', box)) $('.doubts', box).innerHTML = doubtBox(b); batchCount();
+  $('summary b', box).textContent = b.title || 'Untitled song'; batchCount();
+  const d = $('.doubts', box), now = document.createElement('div'); if (!d) return;
+  now.innerHTML = doubtBox(b); if (d.innerHTML !== now.innerHTML) d.replaceChildren(...now.childNodes); // left alone if nothing changed, so a button is never replaced under a finger
 }
 const boxOf = el => { const box = el.closest('details[data-id]'); return box && [batch.find(b => b.id === box.dataset.id), box]; };
 app.addEventListener('toggle', e => {
@@ -550,34 +571,72 @@ app.addEventListener('input', e => {
   b[k] = k === 'capo' || k === 'tempo' ? +e.target.value || 0 : e.target.value;
   if (k === 'title') b.notes = b.notes.filter(n => !/title/i.test(n));
   clearTimeout(typing); typing = setTimeout(() => {
-    keepBatch(); if (k === 'body' && $('.sheet', box)) $('.sheet', box).innerHTML = sheet(b.body);
+    keepBatch(); if (k === 'body' && $('.sheet', box)) $('.sheet', box).innerHTML = sheet(b.body, spotsOf(b));
     for (const d of document.querySelectorAll('details[data-id]')) refresh(...boxOf(d));
   }, 200);
 });
 app.addEventListener('click', e => {
   const btn = e.target.closest('button[data-as]'); if (!btn) return;
-  const [b] = boxOf(btn); b.skip = btn.dataset.as === 'skip'; if (!b.skip) b.as = btn.dataset.as;
+  if (importing) return;
+  const [b] = boxOf(btn), skip = btn.dataset.as === 'skip'; b.skip = skip && !b.skip; if (!skip) b.as = btn.dataset.as;
   for (const d of document.querySelectorAll('details[data-id]')) refresh(...boxOf(d));
   keepBatch();
 });
+// Tapping a spot, in the notes or on the sheet, selects it in the text box and brings it into view
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-at]'), [b, box] = (el && boxOf(el)) || []; if (!b) return;
+  const s = spotsOf(b).find(x => x.at === +el.dataset.at), area = $('textarea', box), mark = $(`.sheet [data-at="${el.dataset.at}"]`, box); if (!s) return;
+  const copy = area.cloneNode(); copy.value = b.body.slice(0, s.end);      // how far down the text box is it?
+  copy.style.cssText = `position:absolute;visibility:hidden;min-height:0;height:0;width:${area.offsetWidth}px`; area.after(copy); const down = copy.scrollHeight; copy.remove();
+  area.focus({ preventScroll: true }); area.setSelectionRange(s.at, s.end); area.scrollTop = down - area.clientHeight / 2;
+  for (const x of box.querySelectorAll('.spot.on')) x.classList.remove('on');
+  mark?.classList.add('on');
+  const beside = $('.sheet', box).getBoundingClientRect().left > area.getBoundingClientRect().right;
+  (beside && mark || area).scrollIntoView({ block: 'center' });
+});
+let importing = false;
+const needsTitle = b => { const d = $(`details[data-id="${b.id}"]`); d.open = true; d.scrollIntoView({ block: 'center' }); toast('This song needs a title first.'); };
+// Saves one song of the import and takes it off the list, so a retry never saves it twice. Says if it still needs checking.
+async function keepImported(b) {
+  const old = b.as === 'replace' && twin(b), notes = SongImport.look(b).map(n => n.text), checked = b.seen || !notes.length;
+  const s = await keep(old ? old.id : null, { title: b.title.trim(), artist: b.artist.trim(), key: b.key.trim(), capo: b.capo || 0, tempo: b.tempo || 0, body: b.body.trim(), notes: notes.join('\n').slice(0, 5000), checked, page: 0 });
+  batch = batch.filter(x => x !== b); if (!batch.length) pasted = ''; keepBatch();
+  const text = (b.memo || '').trim().slice(0, 5000);    // "notes:" in the file becomes a comment
+  if (text && !commentsOn(s).some(c => c.text === text)) comments.push(await store.save('comments', null, { song: s.id, text }));
+  return checked;
+}
+async function importOne(btn) {
+  const [b, box] = boxOf(btn); if (importing) return;
+  if (!b.title.trim()) { needsTitle(b); $('[data-k=title]', box).focus({ preventScroll: true }); return; }
+  importing = true; btn.disabled = true; btn.textContent = 'Saving'; $('[data-do=finish]').disabled = true;
+  let error;
+  try { songs = await store.list('songs'); await keepImported(b); } catch (e) { error = e; }
+  importing = false;
+  if (error?.status === 401) return failed(error);
+  const saved = !batch.includes(b);
+  if (location.hash === '#import') {
+    if (!batch.length) go('#songs');
+    else if (!saved) refresh(b, box);
+    else { const next = box.nextElementSibling || box.previousElementSibling; box.remove(); for (const d of document.querySelectorAll('details[data-id]')) refresh(...boxOf(d)); $('summary', next).focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' }); }
+    if ($('[data-do=finish]')) $('[data-do=finish]').disabled = false;
+  }
+  if (error) failed(error); else toast(`${b.title.trim()} imported`);
+}
 async function finish(btn) {
+  if (importing) return;
   const todo = batch.filter(b => !b.skip), blank = todo.find(b => !b.title.trim());
-  if (blank) { const d = $(`details[data-id="${blank.id}"]`); d.open = true; d.scrollIntoView({ block: 'center' }); toast('This song needs a title first.'); return; }
-  btn.disabled = true; let done = 0, unseen = 0;
+  if (blank) { needsTitle(blank); return; }
+  importing = true; btn.disabled = true; let done = 0, unseen = 0;
   try {
     if (todo.length) songs = await store.list('songs');       // look again for songs another device added
     for (const b of todo) {
-      const old = b.as === 'replace' && twin(b), notes = doubtsOf(b), checked = b.seen || !notes.length;
       btn.textContent = `Saving ${done + 1} of ${todo.length}`;
-      const s = await keep(old ? old.id : null, { title: b.title.trim(), artist: b.artist.trim(), key: b.key.trim(), capo: b.capo || 0, tempo: b.tempo || 0, body: b.body.trim(), notes: notes.join('\n').slice(0, 5000), checked, page: 0 });
-      done++; if (!checked) unseen++;
-      batch = batch.filter(x => x !== b); keepBatch(); // so a retry never saves a song twice
-      const text = (b.memo || '').trim().slice(0, 5000);    // "notes:" in the file becomes a comment
-      if (text && !commentsOn(s).some(c => c.text === text)) comments.push(await store.save('comments', null, { song: s.id, text }));
+      const checked = await keepImported(b); done++; if (!checked) unseen++;
     }
     batch = []; pasted = ''; keepBatch();
     toast(`${done} song${done === 1 ? '' : 's'} imported${unseen ? `. ${unseen} not opened, so marked "Check"` : ''}`); go('#songs');
-  } catch (e) { btn.disabled = false; if (e.status !== 401) showImport(); failed(e); if (done) toast(`${done} saved. The rest are still here: ${e.message}`); }
+  } catch (e) { btn.disabled = false; if (e.status !== 401) showImport(); failed(e); done = todo.filter(b => !batch.includes(b)).length; if (done) toast(`${done} saved. The rest are still here: ${e.message}`); }
+  finally { importing = false; }
 }
 
 // The address says which screen is open, so Back works: #songs, #song-<id>, #edit-<id>, #new, #import, #people
@@ -650,7 +709,7 @@ const actions = {
   tag() { chooseSetlist(songs.filter(s => picked.ids.has(s.id)).sort((x, y) => x.title.localeCompare(y.title)).map(s => s.id)); },
   tagsong: () => tagSong(current().song), tolist: () => go('#list-' + current().list.id),
   play() { const p = current().list; go(`#play-${p.id}-${inList(p)[0].id}`); },
-  import: () => go('#import'), finish,
+  import: () => go('#import'), finish, importone: importOne,
   read() { const found = SongImport.readSongs(pasted); if (!found.length) { toast('Paste a song first.'); $('#paste').focus(); return; } addToBatch(found); if (batch.length === 1) Object.assign(batch[0], { open: true, seen: true }); showImport(); },
   dropall(b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Discard these songs?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); return; } batch = []; keepBatch(); showImport(); },
   back: () => go('#songs'), new: () => go('#new'), edit() { const c = current(); backTo = c.list ? location.hash : ''; go('#edit-' + c.song.id); },
